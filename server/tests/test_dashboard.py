@@ -26,22 +26,22 @@ def test_dashboard_analytics_uses_current_database_records() -> None:
     visit_id = ObjectId()
 
     buyers = MagicMock()
-    buyers.aggregate.return_value = _cursor([
+    buyers.aggregate = AsyncMock(return_value=_cursor([
         {"_id": "New Lead", "count": 2}, {"_id": "Closed", "count": 1}
-    ])
+    ]))
     buyers.find.return_value = _cursor([{"_id": buyer_id, "name": "Aarav Sharma"}])
 
     visits = MagicMock()
-    visits.aggregate.return_value = _cursor([
+    visits.aggregate = AsyncMock(return_value=_cursor([
         {"_id": "scheduled", "count": 1}, {"_id": "completed", "count": 3}
-    ])
+    ]))
     visits.find.return_value = _cursor([{
         "_id": visit_id, "buyer_id": buyer_id, "property_title": "Lakeview 3BHK",
         "status": "completed", "visit_date": now, "updated_at": now,
     }])
 
     follow_ups = MagicMock()
-    follow_ups.aggregate.return_value = _cursor([{"_id": "Pending", "count": 2}])
+    follow_ups.aggregate = AsyncMock(return_value=_cursor([{"_id": "Pending", "count": 2}]))
     follow_ups.find.return_value = _cursor([{
         "_id": follow_up_id, "buyer_id": buyer_id, "due_date": now + timedelta(days=1),
         "purpose": "Confirm offer", "status": "Pending",

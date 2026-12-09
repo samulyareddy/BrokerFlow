@@ -9,6 +9,7 @@ BUYERS_COLLECTION = "buyers"
 PROPERTY_VISITS_COLLECTION = "property_visits"
 VISIT_FEEDBACK_COLLECTION = "visit_feedback"
 FOLLOW_UPS_COLLECTION = "follow_ups"
+ASSISTANT_CONVERSATIONS_COLLECTION = "assistant_conversations"
 
 
 def utc_now() -> datetime:

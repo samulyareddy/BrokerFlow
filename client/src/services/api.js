@@ -42,3 +42,24 @@ export async function askBrokerAssistant(payload) {
   const { data } = await apiClient.post("/api/assistant/chat", payload);
   return data;
 }
+
+export async function getAssistantConversations(buyerId) {
+  const { data } = await apiClient.get("/api/assistant/conversations", {
+    params: { buyer_id: buyerId },
+  });
+  return data;
+}
+
+export async function saveAssistantConversation(payload) {
+  const { data } = await apiClient.post("/api/assistant/conversations", payload);
+  return data;
+}
+
+export async function updateAssistantConversation(conversationId, buyerId, payload) {
+  const { data } = await apiClient.put(
+    `/api/assistant/conversations/${conversationId}`,
+    payload,
+    { params: { buyer_id: buyerId } }
+  );
+  return data;
+}

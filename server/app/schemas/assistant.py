@@ -2,7 +2,11 @@
 
 from enum import Enum
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.common import PyObjectId, UTCDatetime
 
 
 class AssistantAction(str, Enum):
@@ -27,3 +31,31 @@ class AssistantResponse(BaseModel):
     label: str
 
     model_config = ConfigDict(extra="forbid")
+
+
+class AssistantMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=6000)
+    label: str | None = Field(default=None, max_length=100)
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class AssistantConversationCreate(BaseModel):
+    buyer_id: PyObjectId
+    visit_id: PyObjectId | None = None
+    messages: list[AssistantMessage] = Field(min_length=1, max_length=100)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class AssistantConversationResponse(BaseModel):
+    id: PyObjectId = Field(validation_alias="_id")
+    buyer_id: PyObjectId
+    visit_id: PyObjectId | None = None
+    title: str
+    messages: list[AssistantMessage]
+    created_at: UTCDatetime
+    updated_at: UTCDatetime
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)

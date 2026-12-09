@@ -15,9 +15,10 @@ from app.schemas.dashboard import DashboardAnalytics
 
 
 async def _status_counts(collection: Any, field: str) -> dict[str, int]:
-    rows = await collection.aggregate([
-        {"$group": {"_id": f"${field}", "count": {"$sum": 1}}}
-    ]).to_list(length=None)
+    cursor = await collection.aggregate(
+        [{"$group": {"_id": f"${field}", "count": {"$sum": 1}}}]
+    )
+    rows = await cursor.to_list(length=None)
     return {str(row["_id"]): row["count"] for row in rows if row["_id"] is not None}
 
 
