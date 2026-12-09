@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
 import AddBuyerPage from "./pages/AddBuyerPage";
+import AssistantPage from "./pages/AssistantPage";
 import BuyerDetailsPage from "./pages/BuyerDetailsPage";
 import BuyersPage from "./pages/BuyersPage";
 import DashboardPage from "./pages/DashboardPage";
@@ -15,6 +16,7 @@ export default function App() {
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/pipeline" element={<PipelinePage />} />
           <Route path="/visits" element={<VisitsPage />} />
           <Route path="/visits/:visitId" element={<VisitDetailsPage />} />

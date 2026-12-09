@@ -1,0 +1,81 @@
+import { useEffect, useRef, useState } from "react";
+import { Bot, Loader2, Send, Sparkles, UserRound } from "lucide-react";
+import AlertBanner from "../components/AlertBanner";
+import { askBrokerAssistant, getApiErrorMessage } from "../services/api";
+import { getBuyers } from "../services/buyerService";
+import { getBuyerVisits } from "../services/visitService";
+
+const actions = [
+  ["requirements", "Summarize requirements"],
+  ["feedback", "Summarize visit feedback"],
+  ["follow_up_draft", "Draft a follow-up"],
+  ["next_action", "Suggest next action"],
+];
+
+export default function AssistantPage() {
+  const [buyers, setBuyers] = useState([]);
+  const [visits, setVisits] = useState([]);
+  const [buyerId, setBuyerId] = useState("");
+  const [visitId, setVisitId] = useState("");
+  const [action, setAction] = useState("requirements");
+  const [messages, setMessages] = useState([]);
+  const [loadingBuyers, setLoadingBuyers] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    getBuyers().then(rows => { if (active) { setBuyers(rows); setBuyerId(rows[0]?.id || ""); } })
+      .catch(err => { if (active) setError(getApiErrorMessage(err, "Unable to load buyers.")); })
+      .finally(() => { if (active) setLoadingBuyers(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setVisits([]); setVisitId("");
+    if (!buyerId) return () => { active = false; };
+    getBuyerVisits(buyerId).then(rows => { if (active) setVisits(rows); })
+      .catch(err => { if (active) setError(getApiErrorMessage(err, "Unable to load visits.")); });
+    return () => { active = false; };
+  }, [buyerId]);
+
+  useEffect(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, sending]);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!buyerId || sending) return;
+    const buyer = buyers.find(item => item.id === buyerId);
+    const visit = visits.find(item => item.id === visitId);
+    const title = actions.find(([key]) => key === action)?.[1] || "Assistant request";
+    setMessages(current => [...current, { role: "user", content: `${title} · ${buyer?.name || "Buyer"}${visit ? ` · ${visit.property_title}` : ""}` }]);
+    setSending(true); setError("");
+    try {
+      const response = await askBrokerAssistant({ buyer_id: buyerId, visit_id: visitId || null, action });
+      setMessages(current => [...current, { role: "assistant", content: response.content, label: response.label }]);
+    } catch (err) {
+      setError(getApiErrorMessage(err, "The assistant could not complete that request."));
+    } finally { setSending(false); }
+  }
+
+  return <div className="mx-auto flex min-h-[calc(100vh-9rem)] max-w-5xl flex-col gap-5">
+    <header><div className="flex items-center gap-2"><span className="rounded-xl bg-indigo-100 p-2.5 text-indigo-700"><Sparkles className="h-5 w-5" /></span><div><h2 className="text-2xl font-bold tracking-tight text-slate-900">Broker Assistant</h2><p className="mt-0.5 text-sm text-slate-500">Grounded help based on existing buyer and activity records.</p></div></div></header>
+    <AlertBanner type="error" message={error} onDismiss={() => setError("")} />
+    <section className="flex min-h-[350px] flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+        {messages.length === 0 ? <div className="flex h-full min-h-[280px] flex-col items-center justify-center text-center"><span className="rounded-2xl bg-indigo-50 p-4 text-indigo-600"><Bot className="h-8 w-8" /></span><h3 className="mt-4 text-lg font-semibold text-slate-900">How can I help?</h3><p className="mt-1 max-w-md text-sm text-slate-500">Choose a buyer and a task. The assistant only uses details already recorded in BrokerFlow.</p><div className="mt-5 grid gap-2 sm:grid-cols-2">{actions.map(([key, label]) => <button key={key} onClick={() => setAction(key)} className={`rounded-lg border px-3 py-2 text-xs font-medium ${action === key ? "border-indigo-300 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>{label}</button>)}</div></div> : messages.map((message, index) => <div key={index} className={`flex gap-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}><div className={`max-w-[90%] rounded-2xl px-4 py-3 sm:max-w-[78%] ${message.role === "user" ? "bg-indigo-600 text-white" : "bg-slate-50 text-slate-800 ring-1 ring-slate-200"}`}>{message.role === "assistant" && <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-indigo-600"><Bot className="h-3.5 w-3.5" />{message.label}</div>}<p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p></div></div>)}
+        {sending && <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin text-indigo-600" />Preparing a grounded response…</div>}
+        <div ref={bottomRef} />
+      </div>
+      <form onSubmit={submit} className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="text-xs font-medium text-slate-600">Buyer<select value={buyerId} onChange={e => setBuyerId(e.target.value)} disabled={loadingBuyers || sending} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"><option value="">{loadingBuyers ? "Loading buyers…" : buyers.length ? "Select buyer" : "No buyers available"}</option>{buyers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="text-xs font-medium text-slate-600">Visit (optional)<select value={visitId} onChange={e => setVisitId(e.target.value)} disabled={!buyerId || sending} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"><option value="">Most recent / all visits</option>{visits.map(item => <option key={item.id} value={item.id}>{item.property_title}</option>)}</select></label>
+          <label className="text-xs font-medium text-slate-600">Task<select value={action} onChange={e => setAction(e.target.value)} disabled={sending} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none">{actions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+        </div>
+        <div className="mt-3 flex justify-end"><button type="submit" disabled={!buyerId || sending || loadingBuyers} className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"><UserRound className="h-4 w-4" /><span>Ask assistant</span><Send className="h-3.5 w-3.5" /></button></div>
+      </form>
+    </section>
+  </div>;
+}

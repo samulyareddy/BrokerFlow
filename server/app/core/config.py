@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     mongodb_uri: str | None = Field(default=None)
     database_name: str = Field(default="brokerflow")
     mongodb_server_selection_timeout_ms: int = Field(default=3000)
+    ai_api_key: str | None = Field(default=None)
+    ai_model: str = Field(default="gpt-4o-mini")
+    ai_api_base_url: str = Field(default="https://api.openai.com/v1")
     cors_origins: list[str] = Field(
         default=["http://localhost:5173", "http://127.0.0.1:5173"]
     )

@@ -37,3 +37,8 @@ export async function fetchHealth() {
   const { data } = await apiClient.get("/health");
   return data;
 }
+
+export async function askBrokerAssistant(payload) {
+  const { data } = await apiClient.post("/api/assistant/chat", payload);
+  return data;
+}

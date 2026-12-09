@@ -1,5 +1,6 @@
 import {
   Bell,
+  Bot,
   Building2,
   CalendarCheck,
   Kanban,
@@ -12,6 +13,7 @@ import { NavLink } from "react-router-dom";
 
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/assistant", label: "Broker Assistant", icon: Bot, end: true },
   { to: "/pipeline", label: "Pipeline", icon: Kanban, end: true },
   { to: "/visits", label: "Property Visits", icon: CalendarCheck, end: true },
   { to: "/follow-ups", label: "Follow-ups", icon: Bell, end: true },
