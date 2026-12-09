@@ -22,6 +22,7 @@ from app.schemas.property_visit import (
     PropertyVisitUpdate,
     VisitStatus,
 )
+from app.schemas.timeline import TimelineEvent, TimelineEventType
 from app.schemas.visit_feedback import VisitFeedback, VisitFeedbackResponse
 
 __all__ = [
@@ -42,6 +43,8 @@ __all__ = [
     "PropertyVisitResponse",
     "PropertyVisitUpdate",
     "PyObjectId",
+    "TimelineEvent",
+    "TimelineEventType",
     "UTCDatetime",
     "VisitFeedback",
     "VisitFeedbackResponse",

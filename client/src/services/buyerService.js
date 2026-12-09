@@ -66,3 +66,8 @@ export async function deleteBuyer(buyerId) {
   const { data } = await apiClient.delete(`/api/buyers/${buyerId}`);
   return data;
 }
+
+export async function getBuyerTimeline(buyerId) {
+  const { data } = await apiClient.get(`/api/buyers/${buyerId}/timeline`);
+  return data;
+}

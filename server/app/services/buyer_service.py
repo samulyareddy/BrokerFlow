@@ -98,12 +98,16 @@ async def update_buyer(
 async def update_buyer_stage(
     db: AsyncDatabase, buyer_id: str, stage: BuyerStatus
 ) -> BuyerResponse:
-    """Safely update a Buyer's pipeline stage and return the updated BuyerResponse."""
+    """Safely update a Buyer's pipeline stage and record stage history."""
     oid = _parse_buyer_object_id(buyer_id)
     update_fields = prepare_update_document({"status": stage.value})
+    history_entry = {
+        "to_stage": stage.value,
+        "changed_at": update_fields["updated_at"],
+    }
     updated_doc = await db[BUYERS_COLLECTION].find_one_and_update(
         {"_id": oid},
-        {"$set": update_fields},
+        {"$set": update_fields, "$push": {"stage_history": history_entry}},
         return_document=ReturnDocument.AFTER,
     )
     if updated_doc is None:

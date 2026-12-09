@@ -20,6 +20,7 @@ import {
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import AlertBanner from "../components/AlertBanner";
 import BuyerForm from "../components/BuyerForm";
+import BuyerTimeline from "../components/BuyerTimeline";
 import FeedbackDisplay from "../components/FeedbackDisplay";
 import FollowUpForm from "../components/FollowUpForm";
 import FollowUpStatusBadge from "../components/FollowUpStatusBadge";
@@ -31,6 +32,7 @@ import {
   BUYER_STAGES,
   deleteBuyer,
   getBuyerById,
+  getBuyerTimeline,
   updateBuyer,
   updateBuyerStage,
 } from "../services/buyerService";
@@ -87,18 +89,32 @@ export default function BuyerDetailsPage() {
   const [isCreatingFollowUp, setIsCreatingFollowUp] = useState(false);
   const [updatingFollowUpId, setUpdatingFollowUpId] = useState(null);
 
+  const [timeline, setTimeline] = useState([]);
+  const [timelineLoading, setTimelineLoading] = useState(true);
+
+  async function refreshTimeline() {
+    try {
+      const data = await getBuyerTimeline(buyerId);
+      setTimeline(Array.isArray(data) ? data : []);
+    } catch {
+      // Keep existing timeline if refresh fails silently
+    }
+  }
+
   useEffect(() => {
     let active = true;
     setLoading(true);
     setVisitsLoading(true);
     setFollowUpsLoading(true);
+    setTimelineLoading(true);
 
     Promise.all([
       getBuyerById(buyerId),
       getBuyerVisits(buyerId),
       getBuyerFollowUps(buyerId),
+      getBuyerTimeline(buyerId),
     ])
-      .then(([buyerData, visitsData, followUpsData]) => {
+      .then(([buyerData, visitsData, followUpsData, timelineData]) => {
         if (!active) return;
         setBuyer(buyerData);
         setVisits(Array.isArray(visitsData) ? visitsData : []);
@@ -106,6 +122,7 @@ export default function BuyerDetailsPage() {
           Array.isArray(followUpsData) ? followUpsData : []
         ).sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
         setFollowUps(sortedFollowUps);
+        setTimeline(Array.isArray(timelineData) ? timelineData : []);
         setError("");
       })
       .catch((err) => {
@@ -117,6 +134,7 @@ export default function BuyerDetailsPage() {
           setLoading(false);
           setVisitsLoading(false);
           setFollowUpsLoading(false);
+          setTimelineLoading(false);
         }
       });
 
@@ -151,6 +169,7 @@ export default function BuyerDetailsPage() {
       const updated = await updateBuyerStage(buyerId, nextStage);
       setBuyer(updated);
       setSuccessMessage(`Moved buyer to "${updated.status}".`);
+      refreshTimeline();
     } catch (err) {
       setError(getApiErrorMessage(err, "Failed to update pipeline stage."));
     } finally {
@@ -171,6 +190,7 @@ export default function BuyerDetailsPage() {
       );
       setShowVisitForm(false);
       setSuccessMessage(`Scheduled visit for "${created.property_title}".`);
+      refreshTimeline();
       return true;
     } catch (err) {
       setError(getApiErrorMessage(err, "Failed to schedule property visit."));
@@ -193,6 +213,7 @@ export default function BuyerDetailsPage() {
       setSuccessMessage(
         `Updated visit "${updated.property_title}" to ${updated.status}.`
       );
+      refreshTimeline();
     } catch (err) {
       setError(getApiErrorMessage(err, "Failed to update visit status."));
     } finally {
@@ -213,6 +234,7 @@ export default function BuyerDetailsPage() {
       );
       setShowFollowUpForm(false);
       setSuccessMessage("Follow-up reminder created.");
+      refreshTimeline();
       return true;
     } catch (err) {
       setError(getApiErrorMessage(err, "Failed to create follow-up reminder."));
@@ -232,6 +254,7 @@ export default function BuyerDetailsPage() {
         prev.map((item) => (item.id === updated.id ? updated : item))
       );
       setSuccessMessage(`Follow-up marked as ${updated.status}.`);
+      refreshTimeline();
     } catch (err) {
       setError(getApiErrorMessage(err, "Failed to update follow-up status."));
     } finally {
@@ -773,6 +796,20 @@ export default function BuyerDetailsPage() {
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {!isEditing && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="mb-5">
+            <h3 className="text-base font-semibold text-slate-900">
+              Activity Timeline
+            </h3>
+            <p className="text-xs text-slate-500">
+              Chronological history of verified CRM events for {buyer.name}.
+            </p>
+          </div>
+          <BuyerTimeline events={timeline} loading={timelineLoading} />
         </div>
       )}
     </div>

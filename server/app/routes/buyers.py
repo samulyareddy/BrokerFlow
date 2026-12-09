@@ -11,7 +11,8 @@ from app.schemas.buyer import (
     BuyerStatus,
     BuyerUpdate,
 )
-from app.services import buyer_service
+from app.schemas.timeline import TimelineEvent
+from app.services import buyer_service, timeline_service
 
 router = APIRouter(prefix="/api/buyers", tags=["Buyers"])
 
@@ -112,4 +113,17 @@ async def delete_buyer_endpoint(
 ) -> dict[str, str]:
     """Delete a buyer by MongoDB ObjectId."""
     return await buyer_service.delete_buyer(db, buyer_id)
+
+
+@router.get(
+    "/{buyer_id}/timeline",
+    response_model=list[TimelineEvent],
+    summary="Get chronological activity timeline for a buyer",
+)
+async def get_buyer_timeline_endpoint(
+    buyer_id: str,
+    db: AsyncDatabase = Depends(get_db),
+) -> list[TimelineEvent]:
+    """Return verified chronological CRM activities for a buyer."""
+    return await timeline_service.get_buyer_timeline(db, buyer_id)
 
