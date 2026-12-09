@@ -46,6 +46,34 @@ def test_health_endpoint_connected() -> None:
     assert "admin" not in response.text
 
 
+def test_cors_uses_configured_origins() -> None:
+    """Verify configured frontend origins are accepted by the CORS middleware."""
+    frontend_origin = "https://broker-flow-yofg.vercel.app"
+    settings = Settings(cors_origins=[frontend_origin])
+    mock_client = _make_mock_client()
+
+    get_settings.cache_clear()
+    try:
+        with (
+            patch("app.core.database.get_settings", return_value=settings),
+            patch("app.core.database.AsyncMongoClient", return_value=mock_client),
+        ):
+            app = create_app()
+            with TestClient(app) as client:
+                response = client.options(
+                    "/api/dashboard/analytics",
+                    headers={
+                        "Origin": frontend_origin,
+                        "Access-Control-Request-Method": "GET",
+                    },
+                )
+    finally:
+        get_settings.cache_clear()
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == frontend_origin
+
+
 def test_health_endpoint_disconnected() -> None:
     """Verify GET /health reports database='disconnected' without leaking credentials."""
     secret_uri = "mongodb://dbuser:topsecret@localhost:27017"
