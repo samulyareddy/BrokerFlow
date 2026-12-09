@@ -7,6 +7,7 @@ function getPageTitle(pathname) {
   if (pathname === "/") return "Dashboard";
   if (pathname === "/pipeline") return "Sales Pipeline";
   if (pathname === "/visits") return "Property Visits";
+  if (pathname.startsWith("/visits/")) return "Visit Details";
   if (pathname === "/buyers") return "Buyers";
   if (pathname === "/buyers/new") return "Add Buyer";
   if (pathname.startsWith("/buyers/")) return "Buyer Details";

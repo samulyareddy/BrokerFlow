@@ -43,3 +43,16 @@ export async function updateVisit(visitId, payload) {
   return data;
 }
 
+export async function getVisitFeedback(visitId) {
+  const { data } = await apiClient.get(`/api/visits/${visitId}/feedback`);
+  return data;
+}
+
+export async function submitVisitFeedback(visitId, payload) {
+  const { data } = await apiClient.post(
+    `/api/visits/${visitId}/feedback`,
+    payload
+  );
+  return data;
+}
+

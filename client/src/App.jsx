@@ -5,6 +5,7 @@ import BuyerDetailsPage from "./pages/BuyerDetailsPage";
 import BuyersPage from "./pages/BuyersPage";
 import DashboardPage from "./pages/DashboardPage";
 import PipelinePage from "./pages/PipelinePage";
+import VisitDetailsPage from "./pages/VisitDetailsPage";
 import VisitsPage from "./pages/VisitsPage";
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/pipeline" element={<PipelinePage />} />
           <Route path="/visits" element={<VisitsPage />} />
+          <Route path="/visits/:visitId" element={<VisitDetailsPage />} />
           <Route path="/buyers" element={<BuyersPage />} />
           <Route path="/buyers/new" element={<AddBuyerPage />} />
           <Route path="/buyers/:buyerId" element={<BuyerDetailsPage />} />

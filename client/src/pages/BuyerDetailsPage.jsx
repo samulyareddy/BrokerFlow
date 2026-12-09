@@ -16,6 +16,7 @@ import {
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import AlertBanner from "../components/AlertBanner";
 import BuyerForm from "../components/BuyerForm";
+import FeedbackDisplay from "../components/FeedbackDisplay";
 import StageBadge from "../components/StageBadge";
 import VisitForm from "../components/VisitForm";
 import VisitStatusBadge from "../components/VisitStatusBadge";
@@ -497,52 +498,64 @@ export default function BuyerDetailsPage() {
                 {visits.map((visit) => {
                   const isUpdating = updatingVisitId === visit.id;
                   return (
-                    <div
-                      key={visit.id}
-                      className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-slate-900">
-                            {visit.property_title}
-                          </span>
-                          <VisitStatusBadge status={visit.status} />
+                    <div key={visit.id} className="space-y-3 py-4">
+                      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              to={`/visits/${visit.id}`}
+                              className="text-sm font-semibold text-slate-900 hover:text-indigo-600"
+                            >
+                              {visit.property_title}
+                            </Link>
+                            <VisitStatusBadge status={visit.status} />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="h-3.5 w-3.5" />
+                              {visit.property_address}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="h-3.5 w-3.5" />
+                              {formatDate(visit.visit_date)}
+                            </span>
+                          </div>
+                          {visit.notes && (
+                            <p className="text-xs text-slate-500">{visit.notes}</p>
+                          )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5" />
-                            {visit.property_address}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5" />
-                            {formatDate(visit.visit_date)}
-                          </span>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                          {isUpdating && (
+                            <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+                          )}
+                          <select
+                            value={visit.status}
+                            disabled={isUpdating}
+                            onChange={(e) =>
+                              handleVisitStatusChange(visit, e.target.value)
+                            }
+                            aria-label={`Update visit status for ${visit.property_title}`}
+                            className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:bg-white focus:outline-none disabled:opacity-60"
+                          >
+                            {VISIT_STATUSES.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                          <Link
+                            to={`/visits/${visit.id}`}
+                            className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                          >
+                            Feedback
+                          </Link>
                         </div>
-                        {visit.notes && (
-                          <p className="text-xs text-slate-500">{visit.notes}</p>
-                        )}
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-2">
-                        {isUpdating && (
-                          <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
-                        )}
-                        <select
-                          value={visit.status}
-                          disabled={isUpdating}
-                          onChange={(e) =>
-                            handleVisitStatusChange(visit, e.target.value)
-                          }
-                          aria-label={`Update visit status for ${visit.property_title}`}
-                          className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:bg-white focus:outline-none disabled:opacity-60"
-                        >
-                          {VISIT_STATUSES.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                      {visit.feedback && (
+                        <FeedbackDisplay feedback={visit.feedback} />
+                      )}
                     </div>
                   );
                 })}

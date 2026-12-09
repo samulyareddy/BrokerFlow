@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import AlertBanner from "../components/AlertBanner";
+import FeedbackDisplay from "../components/FeedbackDisplay";
+import VisitFeedbackForm from "../components/VisitFeedbackForm";
 import VisitForm from "../components/VisitForm";
 import VisitStatusBadge from "../components/VisitStatusBadge";
 import { getApiErrorMessage } from "../services/api";
@@ -16,7 +18,9 @@ import { getBuyers } from "../services/buyerService";
 import {
   VISIT_STATUSES,
   createVisit,
+  getVisitFeedback,
   getVisits,
+  submitVisitFeedback,
   updateVisit,
 } from "../services/visitService";
 
@@ -40,6 +44,8 @@ export default function VisitsPage() {
   const [buyers, setBuyers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
+  const [selectedVisitFeedback, setSelectedVisitFeedback] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [activeTab, setActiveTab] = useState("all");
   const [error, setError] = useState("");
@@ -112,6 +118,52 @@ export default function VisitsPage() {
     }
   }
 
+  async function handleSelectFeedbackVisit(visitId) {
+    if (!visitId) {
+      setSelectedVisitFeedback(null);
+      return;
+    }
+    try {
+      const existing = await getVisitFeedback(visitId);
+      setSelectedVisitFeedback(existing);
+    } catch (err) {
+      if (err?.response?.status === 404) {
+        setSelectedVisitFeedback(null);
+      } else {
+        setError(getApiErrorMessage(err, "Failed to load visit feedback."));
+      }
+    }
+  }
+
+  async function handleFeedbackSubmit(visitId, payload) {
+    setIsSubmittingFeedback(true);
+    setError("");
+    setSuccessMessage("");
+    try {
+      const saved = await submitVisitFeedback(visitId, payload);
+      setSelectedVisitFeedback(saved);
+      setVisits((prev) =>
+        prev.map((item) =>
+          item.id === visitId
+            ? {
+                ...item,
+                feedback: {
+                  property_feedback: saved.property_feedback,
+                  location_feedback: saved.location_feedback,
+                  budget_feedback: saved.budget_feedback,
+                },
+              }
+            : item
+        )
+      );
+      setSuccessMessage("Visit feedback saved successfully.");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Failed to submit visit feedback."));
+    } finally {
+      setIsSubmittingFeedback(false);
+    }
+  }
+
   async function handleStatusChange(visit, nextStatus) {
     if (visit.status === nextStatus) return;
     setUpdatingId(visit.id);
@@ -164,37 +216,63 @@ export default function VisitsPage() {
       <AlertBanner type="error" message={error} onDismiss={() => setError("")} />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-1">
-          <h3 className="text-base font-semibold text-slate-900">
-            Schedule New Visit
-          </h3>
-          <p className="mt-1 text-xs text-slate-500">
-            Select a buyer and property details to book a viewing.
-          </p>
+        <div className="space-y-6 lg:col-span-1">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <h3 className="text-base font-semibold text-slate-900">
+              Schedule New Visit
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Select a buyer and property details to book a viewing.
+            </p>
 
-          <div className="mt-5">
-            {buyers.length === 0 && !loading ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
-                <p className="text-sm font-medium text-slate-700">
-                  No buyers available
+            <div className="mt-5">
+              {buyers.length === 0 && !loading ? (
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
+                  <p className="text-sm font-medium text-slate-700">
+                    No buyers available
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Add a buyer first before scheduling a property visit.
+                  </p>
+                  <Link
+                    to="/buyers/new"
+                    className="mt-3 inline-flex rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                  >
+                    Add Buyer
+                  </Link>
+                </div>
+              ) : (
+                <VisitForm
+                  buyers={buyers}
+                  onSubmit={handleScheduleVisit}
+                  isSubmitting={isSubmitting}
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <h3 className="text-base font-semibold text-slate-900">
+              Submit Visit Feedback
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Select a visit and record Property, Location, and Budget feedback.
+            </p>
+            <div className="mt-5">
+              {visits.length === 0 && !loading ? (
+                <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
+                  Schedule a property visit first to submit feedback.
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Add a buyer first before scheduling a property visit.
-                </p>
-                <Link
-                  to="/buyers/new"
-                  className="mt-3 inline-flex rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-                >
-                  Add Buyer
-                </Link>
-              </div>
-            ) : (
-              <VisitForm
-                buyers={buyers}
-                onSubmit={handleScheduleVisit}
-                isSubmitting={isSubmitting}
-              />
-            )}
+              ) : (
+                <VisitFeedbackForm
+                  visits={visits}
+                  initialFeedback={selectedVisitFeedback}
+                  onSelectVisit={handleSelectFeedbackVisit}
+                  onSubmit={handleFeedbackSubmit}
+                  isSubmitting={isSubmittingFeedback}
+                />
+              )}
+            </div>
           </div>
         </div>
 
@@ -253,9 +331,12 @@ export default function VisitsPage() {
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <h4 className="text-base font-semibold text-slate-900">
+                          <Link
+                            to={`/visits/${visit.id}`}
+                            className="text-base font-semibold text-slate-900 hover:text-indigo-600"
+                          >
                             {visit.property_title}
-                          </h4>
+                          </Link>
                           <VisitStatusBadge status={visit.status} />
                         </div>
 
@@ -307,8 +388,20 @@ export default function VisitsPage() {
                             </option>
                           ))}
                         </select>
+                        <Link
+                          to={`/visits/${visit.id}`}
+                          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                        >
+                          Details
+                        </Link>
                       </div>
                     </div>
+
+                    {visit.feedback && (
+                      <div className="mt-4 border-t border-slate-100 pt-4">
+                        <FeedbackDisplay feedback={visit.feedback} />
+                      </div>
+                    )}
                   </div>
                 );
               })}
