@@ -5,6 +5,7 @@ import { fetchHealth } from "../services/api";
 
 function getPageTitle(pathname) {
   if (pathname === "/") return "Dashboard";
+  if (pathname === "/assistant") return "Broker Assistant";
   if (pathname === "/pipeline") return "Sales Pipeline";
   if (pathname === "/visits") return "Property Visits";
   if (pathname.startsWith("/visits/")) return "Visit Details";
@@ -43,12 +44,12 @@ export default function Navbar({ onMenuClick }) {
           <button
             type="button"
             onClick={onMenuClick}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-offset-2 lg:hidden"
             aria-label="Open navigation menu"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <h1 className="text-lg font-semibold tracking-tight text-slate-900">
+          <h1 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
             {getPageTitle(pathname)}
           </h1>
         </div>

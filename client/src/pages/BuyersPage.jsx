@@ -104,7 +104,7 @@ export default function BuyersPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by buyer name..."
               aria-label="Search by buyer name"
-              className="block w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="block w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/30"
             />
           </div>
 
@@ -116,7 +116,7 @@ export default function BuyersPage() {
               onChange={(e) => setLocationFilter(e.target.value)}
               placeholder="Filter by location..."
               aria-label="Filter by preferred location"
-              className="block w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="block w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/30"
             />
           </div>
 
@@ -125,7 +125,7 @@ export default function BuyersPage() {
               value={stageFilter}
               onChange={(e) => setStageFilter(e.target.value)}
               aria-label="Filter by pipeline stage"
-              className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/30"
             >
               <option value="">All Pipeline Stages</option>
               {BUYER_STAGES.map((stage) => (
@@ -237,7 +237,7 @@ export default function BuyersPage() {
                     <td className="px-6 py-4 text-slate-600">
                       {buyer.preferred_locations?.length
                         ? buyer.preferred_locations.join(", ")
-                        : "—"}
+                      : "Not specified"}
                     </td>
                     <td className="px-6 py-4">
                       <StageBadge status={buyer.status} />

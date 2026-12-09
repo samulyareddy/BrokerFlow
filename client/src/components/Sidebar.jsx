@@ -33,6 +33,7 @@ export default function Sidebar({ isOpen, onClose }) {
       )}
 
       <aside
+        aria-label="Sidebar"
         className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-900 text-slate-100 transition-transform duration-200 lg:static lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
@@ -77,7 +78,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 `flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    : "text-slate-200 hover:bg-slate-800 hover:text-white"
                 }`
               }
             >
@@ -92,7 +93,7 @@ export default function Sidebar({ isOpen, onClose }) {
             <p className="text-xs font-medium text-slate-200">
               Buyer Pipeline Active
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
               Manage buyer leads, budgets, and stage progression in real time.
             </p>
           </div>

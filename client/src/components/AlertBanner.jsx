@@ -11,7 +11,8 @@ export default function AlertBanner({ type = "error", message, onDismiss }) {
 
   return (
     <div
-      role="alert"
+      role={isSuccess ? "status" : "alert"}
+      aria-live={isSuccess ? "polite" : "assertive"}
       className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${containerClass}`}
     >
       <div className="flex items-start gap-2.5">

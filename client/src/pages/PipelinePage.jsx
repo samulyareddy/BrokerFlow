@@ -199,7 +199,7 @@ export default function PipelinePage() {
 
                   <div className="flex-1 space-y-3 p-2.5">
                     {columnBuyers.length === 0 ? (
-                      <div className="flex h-28 items-center justify-center rounded-xl border border-dashed border-slate-300/80 p-3 text-center text-xs text-slate-400">
+                      <div className="flex h-28 items-center justify-center rounded-xl border border-dashed border-slate-300/80 p-3 text-center text-xs text-slate-600">
                         Drop buyer here
                       </div>
                     ) : (
