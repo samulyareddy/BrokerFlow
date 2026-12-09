@@ -4,6 +4,8 @@ import {
   BadgeIndianRupee,
   Building,
   Calendar,
+  CalendarPlus,
+  Clock,
   Loader2,
   Mail,
   MapPin,
@@ -15,6 +17,8 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import AlertBanner from "../components/AlertBanner";
 import BuyerForm from "../components/BuyerForm";
 import StageBadge from "../components/StageBadge";
+import VisitForm from "../components/VisitForm";
+import VisitStatusBadge from "../components/VisitStatusBadge";
 import { getApiErrorMessage } from "../services/api";
 import {
   BUYER_STAGES,
@@ -23,6 +27,12 @@ import {
   updateBuyer,
   updateBuyerStage,
 } from "../services/buyerService";
+import {
+  VISIT_STATUSES,
+  createVisit,
+  getBuyerVisits,
+  updateVisit,
+} from "../services/visitService";
 
 function formatCurrency(amount) {
   return new Intl.NumberFormat("en-IN", {
@@ -53,13 +63,22 @@ export default function BuyerDetailsPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const [visits, setVisits] = useState([]);
+  const [visitsLoading, setVisitsLoading] = useState(true);
+  const [showVisitForm, setShowVisitForm] = useState(false);
+  const [isSchedulingVisit, setIsSchedulingVisit] = useState(false);
+  const [updatingVisitId, setUpdatingVisitId] = useState(null);
+
   useEffect(() => {
     let active = true;
     setLoading(true);
-    getBuyerById(buyerId)
-      .then((data) => {
+    setVisitsLoading(true);
+
+    Promise.all([getBuyerById(buyerId), getBuyerVisits(buyerId)])
+      .then(([buyerData, visitsData]) => {
         if (!active) return;
-        setBuyer(data);
+        setBuyer(buyerData);
+        setVisits(Array.isArray(visitsData) ? visitsData : []);
         setError("");
       })
       .catch((err) => {
@@ -67,7 +86,10 @@ export default function BuyerDetailsPage() {
         setError(getApiErrorMessage(err, "Failed to load buyer details."));
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setVisitsLoading(false);
+        }
       });
 
     return () => {
@@ -105,6 +127,48 @@ export default function BuyerDetailsPage() {
       setError(getApiErrorMessage(err, "Failed to update pipeline stage."));
     } finally {
       setIsUpdatingStage(false);
+    }
+  }
+
+  async function handleScheduleVisit(payload) {
+    setIsSchedulingVisit(true);
+    setError("");
+    setSuccessMessage("");
+    try {
+      const created = await createVisit(payload);
+      setVisits((prev) =>
+        [...prev, created].sort(
+          (a, b) => new Date(a.visit_date) - new Date(b.visit_date)
+        )
+      );
+      setShowVisitForm(false);
+      setSuccessMessage(`Scheduled visit for "${created.property_title}".`);
+      return true;
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Failed to schedule property visit."));
+      return false;
+    } finally {
+      setIsSchedulingVisit(false);
+    }
+  }
+
+  async function handleVisitStatusChange(visit, nextStatus) {
+    if (visit.status === nextStatus) return;
+    setUpdatingVisitId(visit.id);
+    setError("");
+    setSuccessMessage("");
+    try {
+      const updated = await updateVisit(visit.id, { status: nextStatus });
+      setVisits((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item))
+      );
+      setSuccessMessage(
+        `Updated visit "${updated.property_title}" to ${updated.status}.`
+      );
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Failed to update visit status."));
+    } finally {
+      setUpdatingVisitId(null);
     }
   }
 
@@ -382,6 +446,108 @@ export default function BuyerDetailsPage() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {!isEditing && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+              <h3 className="text-base font-semibold text-slate-900">
+                Property Visits
+              </h3>
+              <p className="text-xs text-slate-500">
+                Upcoming and past property viewings for {buyer.name}.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowVisitForm((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
+            >
+              <CalendarPlus className="h-4 w-4" />
+              <span>{showVisitForm ? "Close Form" : "Schedule Visit"}</span>
+            </button>
+          </div>
+
+          {showVisitForm && (
+            <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+              <VisitForm
+                lockedBuyerId={buyer.id}
+                onSubmit={handleScheduleVisit}
+                onCancel={() => setShowVisitForm(false)}
+                isSubmitting={isSchedulingVisit}
+              />
+            </div>
+          )}
+
+          <div className="mt-5">
+            {visitsLoading ? (
+              <div className="flex items-center gap-2 py-6 text-sm text-slate-500">
+                <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+                <span>Loading visits...</span>
+              </div>
+            ) : visits.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center text-sm text-slate-500">
+                No property visits scheduled for this buyer yet.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {visits.map((visit) => {
+                  const isUpdating = updatingVisitId === visit.id;
+                  return (
+                    <div
+                      key={visit.id}
+                      className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-slate-900">
+                            {visit.property_title}
+                          </span>
+                          <VisitStatusBadge status={visit.status} />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="h-3.5 w-3.5" />
+                            {visit.property_address}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3.5 w-3.5" />
+                            {formatDate(visit.visit_date)}
+                          </span>
+                        </div>
+                        {visit.notes && (
+                          <p className="text-xs text-slate-500">{visit.notes}</p>
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        {isUpdating && (
+                          <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+                        )}
+                        <select
+                          value={visit.status}
+                          disabled={isUpdating}
+                          onChange={(e) =>
+                            handleVisitStatusChange(visit, e.target.value)
+                          }
+                          aria-label={`Update visit status for ${visit.property_title}`}
+                          className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:bg-white focus:outline-none disabled:opacity-60"
+                        >
+                          {VISIT_STATUSES.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}
