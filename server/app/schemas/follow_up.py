@@ -8,12 +8,11 @@ from app.schemas.common import MongoResponseMixin, PyObjectId, UTCDatetime
 
 
 class FollowUpStatus(str, Enum):
-    """Allowed statuses for a follow-up task."""
+    """Allowed statuses for a follow-up reminder (exactly three)."""
 
-    PENDING = "pending"
-    COMPLETED = "completed"
-    CANCELLED = "cancelled"
-    OVERDUE = "overdue"
+    PENDING = "Pending"
+    COMPLETED = "Completed"
+    CANCELLED = "Cancelled"
 
 
 class FollowUpChannel(str, Enum):
@@ -31,9 +30,10 @@ class FollowUpBase(BaseModel):
     buyer_id: PyObjectId
     visit_id: PyObjectId | None = Field(default=None)
     due_date: UTCDatetime
-    channel: FollowUpChannel = Field(default=FollowUpChannel.CALL)
+    purpose: str = Field(min_length=1, max_length=500)
     status: FollowUpStatus = Field(default=FollowUpStatus.PENDING)
-    notes: str = Field(min_length=1, max_length=2000)
+    channel: FollowUpChannel = Field(default=FollowUpChannel.CALL)
+    notes: str | None = Field(default=None, max_length=2000)
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -48,13 +48,13 @@ class FollowUpUpdate(BaseModel):
     buyer_id: PyObjectId | None = Field(default=None)
     visit_id: PyObjectId | None = Field(default=None)
     due_date: UTCDatetime | None = Field(default=None)
-    channel: FollowUpChannel | None = Field(default=None)
+    purpose: str | None = Field(default=None, min_length=1, max_length=500)
     status: FollowUpStatus | None = Field(default=None)
-    notes: str | None = Field(default=None, min_length=1, max_length=2000)
+    channel: FollowUpChannel | None = Field(default=None)
+    notes: str | None = Field(default=None, max_length=2000)
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
 
 class FollowUpResponse(FollowUpBase, MongoResponseMixin):
     """API response schema for a FollowUp document."""
-

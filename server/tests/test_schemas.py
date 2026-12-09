@@ -210,9 +210,9 @@ def test_follow_up_valid_and_invalid() -> None:
         buyer_id=str(buyer_oid),
         visit_id=str(visit_oid),
         due_date="2026-12-20",  # type: ignore[arg-type]
+        purpose="Share floor plan and revised price sheet.",
         channel=FollowUpChannel.WHATSAPP,
         status=FollowUpStatus.PENDING,
-        notes="Share floor plan and revised price sheet.",
     )
     assert follow_up.due_date == datetime(2026, 12, 20, tzinfo=UTC)
 
@@ -232,7 +232,7 @@ def test_follow_up_valid_and_invalid() -> None:
         FollowUpCreate(
             buyer_id=str(buyer_oid),
             due_date="2026-13-45",  # type: ignore[arg-type]
-            notes="Invalid month/day.",
+            purpose="Invalid month/day.",
         )
 
     with pytest.raises(ValidationError):
@@ -240,7 +240,7 @@ def test_follow_up_valid_and_invalid() -> None:
             buyer_id=str(buyer_oid),
             due_date="2026-12-20",  # type: ignore[arg-type]
             status="invalid_status",  # type: ignore[arg-type]
-            notes="Invalid status.",
+            purpose="Invalid status.",
         )
 
     with pytest.raises(ValidationError):
