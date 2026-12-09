@@ -71,3 +71,8 @@ export async function getBuyerTimeline(buyerId) {
   const { data } = await apiClient.get(`/api/buyers/${buyerId}/timeline`);
   return data;
 }
+
+export async function getDashboardAnalytics() {
+  const { data } = await apiClient.get("/api/dashboard/analytics");
+  return data;
+}
