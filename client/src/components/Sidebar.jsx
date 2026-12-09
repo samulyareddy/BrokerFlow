@@ -1,4 +1,5 @@
 import {
+  Bell,
   Building2,
   CalendarCheck,
   Kanban,
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/pipeline", label: "Pipeline", icon: Kanban, end: true },
   { to: "/visits", label: "Property Visits", icon: CalendarCheck, end: true },
+  { to: "/follow-ups", label: "Follow-ups", icon: Bell, end: true },
   { to: "/buyers", label: "Buyers", icon: Users, end: true },
   { to: "/buyers/new", label: "Add Buyer", icon: UserPlus, end: true },
 ];
