@@ -10,7 +10,8 @@ from app.schemas.property_visit import (
     PropertyVisitUpdate,
     VisitStatus,
 )
-from app.services import visit_service
+from app.schemas.visit_feedback import VisitFeedback, VisitFeedbackResponse
+from app.services import feedback_service, visit_service
 
 router = APIRouter(prefix="/api", tags=["Property Visits"])
 
@@ -85,4 +86,32 @@ async def update_visit_endpoint(
 ) -> PropertyVisitResponse:
     """Update a property visit's status, date/time, address, or feedback."""
     return await visit_service.update_visit(db, visit_id, payload)
+
+
+@router.post(
+    "/visits/{visit_id}/feedback",
+    response_model=VisitFeedbackResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Submit or update feedback for a property visit",
+)
+async def submit_visit_feedback_endpoint(
+    visit_id: str,
+    payload: VisitFeedback,
+    db: AsyncDatabase = Depends(get_db),
+) -> VisitFeedbackResponse:
+    """Submit or update the single structured feedback record for a visit."""
+    return await feedback_service.submit_visit_feedback(db, visit_id, payload)
+
+
+@router.get(
+    "/visits/{visit_id}/feedback",
+    response_model=VisitFeedbackResponse,
+    summary="Get feedback for a property visit",
+)
+async def get_visit_feedback_endpoint(
+    visit_id: str,
+    db: AsyncDatabase = Depends(get_db),
+) -> VisitFeedbackResponse:
+    """Retrieve the structured feedback record for a property visit."""
+    return await feedback_service.get_visit_feedback(db, visit_id)
 

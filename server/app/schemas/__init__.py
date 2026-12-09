@@ -22,7 +22,7 @@ from app.schemas.property_visit import (
     PropertyVisitUpdate,
     VisitStatus,
 )
-from app.schemas.visit_feedback import VisitFeedback
+from app.schemas.visit_feedback import VisitFeedback, VisitFeedbackResponse
 
 __all__ = [
     "BuyerCreate",
@@ -44,5 +44,6 @@ __all__ = [
     "PyObjectId",
     "UTCDatetime",
     "VisitFeedback",
+    "VisitFeedbackResponse",
     "VisitStatus",
 ]

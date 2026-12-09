@@ -1,6 +1,8 @@
-"""Pydantic v2 schema for VisitFeedback."""
+"""Pydantic v2 schemas for VisitFeedback."""
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.common import MongoResponseMixin, PyObjectId
 
 
 class VisitFeedback(BaseModel):
@@ -12,3 +14,9 @@ class VisitFeedback(BaseModel):
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
+
+class VisitFeedbackResponse(VisitFeedback, MongoResponseMixin):
+    """API response schema for a persisted VisitFeedback document."""
+
+    visit_id: PyObjectId
+    buyer_id: PyObjectId
