@@ -61,7 +61,7 @@ def test_buyer_valid_and_response_serialization() -> None:
         budget=0,
         preferred_locations=["Indiranagar", "Koramangala"],
         property_type="3BHK Apartment",
-        status=BuyerStatus.ACTIVE,
+        status=BuyerStatus.NEW_LEAD,
     )
     assert buyer.name == "Rohan Mehta"
     assert buyer.phone == "+919876543210"

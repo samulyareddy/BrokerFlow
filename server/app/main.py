@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.database import close_mongo_connection, connect_to_mongo
 from app.routes.buyers import router as buyers_router
 from app.routes.health import router as health_router
+from app.routes.visits import router as visits_router
 
 
 @asynccontextmanager
@@ -41,6 +42,7 @@ def create_app() -> FastAPI:
 
     application.include_router(health_router)
     application.include_router(buyers_router)
+    application.include_router(visits_router)
     return application
 
 

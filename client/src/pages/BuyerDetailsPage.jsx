@@ -17,9 +17,11 @@ import BuyerForm from "../components/BuyerForm";
 import StageBadge from "../components/StageBadge";
 import { getApiErrorMessage } from "../services/api";
 import {
+  BUYER_STAGES,
   deleteBuyer,
   getBuyerById,
   updateBuyer,
+  updateBuyerStage,
 } from "../services/buyerService";
 
 function formatCurrency(amount) {
@@ -47,6 +49,7 @@ export default function BuyerDetailsPage() {
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUpdatingStage, setIsUpdatingStage] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -85,6 +88,23 @@ export default function BuyerDetailsPage() {
       setError(getApiErrorMessage(err, "Failed to update buyer."));
     } finally {
       setIsSaving(false);
+    }
+  }
+
+  async function handleStageChange(event) {
+    const nextStage = event.target.value;
+    if (!buyer || nextStage === buyer.status) return;
+    setIsUpdatingStage(true);
+    setError("");
+    setSuccessMessage("");
+    try {
+      const updated = await updateBuyerStage(buyerId, nextStage);
+      setBuyer(updated);
+      setSuccessMessage(`Moved buyer to "${updated.status}".`);
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Failed to update pipeline stage."));
+    } finally {
+      setIsUpdatingStage(false);
     }
   }
 
@@ -155,6 +175,20 @@ export default function BuyerDetailsPage() {
 
         {!isEditing && (
           <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              value={buyer.status}
+              onChange={handleStageChange}
+              disabled={isUpdatingStage}
+              aria-label="Change pipeline stage"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-60"
+            >
+              {BUYER_STAGES.map((stage) => (
+                <option key={stage.value} value={stage.value}>
+                  {stage.label}
+                </option>
+              ))}
+            </select>
+
             <button
               type="button"
               onClick={() => {
@@ -304,6 +338,15 @@ export default function BuyerDetailsPage() {
                 </div>
               </div>
             </dl>
+
+            <div className="border-t border-slate-100 pt-5">
+              <h4 className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                Next Action
+              </h4>
+              <p className="mt-2 text-sm font-medium text-slate-800">
+                {buyer.next_action || "No next action scheduled."}
+              </p>
+            </div>
 
             <div className="border-t border-slate-100 pt-5">
               <h4 className="text-xs font-medium uppercase tracking-wider text-slate-400">

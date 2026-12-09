@@ -31,7 +31,8 @@ def _sample_buyer_doc(oid: ObjectId | None = None) -> dict:
         "budget": 8500000.0,
         "preferred_locations": ["Indiranagar", "Whitefield"],
         "property_type": "3BHK Apartment",
-        "status": "active",
+        "status": "New Lead",
+        "next_action": "Call to confirm budget and timeline.",
         "notes": "Looking for east-facing unit.",
         "created_at": now,
         "updated_at": now,
@@ -55,7 +56,8 @@ def test_create_buyer_success() -> None:
         "budget": 8500000,
         "preferred_locations": ["Indiranagar", "Whitefield"],
         "property_type": "3BHK Apartment",
-        "status": "active",
+        "status": "New Lead",
+        "next_action": "Call to confirm budget and timeline.",
         "notes": "Looking for east-facing unit.",
     }
 
@@ -87,7 +89,7 @@ def test_list_buyers_with_search_and_filters() -> None:
     with _build_test_client(mock_db) as client:
         response = client.get(
             "/api/buyers",
-            params={"search": "Aarav", "location": "Indiranagar", "stage": "active"},
+            params={"search": "Aarav", "location": "Indiranagar", "stage": "New Lead"},
         )
 
     assert response.status_code == 200
@@ -100,7 +102,7 @@ def test_list_buyers_with_search_and_filters() -> None:
         {
             "name": {"$regex": "Aarav", "$options": "i"},
             "preferred_locations": {"$regex": "Indiranagar", "$options": "i"},
-            "status": "active",
+            "status": "New Lead",
         }
     )
 
@@ -132,7 +134,7 @@ def test_update_buyer_success_not_found_and_invalid() -> None:
     """PUT /api/buyers/{buyer_id} handles update, 404, 400 invalid ID, and 422 validation."""
     oid = ObjectId()
     updated_doc = _sample_buyer_doc(oid)
-    updated_doc["status"] = "negotiating"
+    updated_doc["status"] = "Negotiation"
     updated_doc["budget"] = 9000000.0
 
     mock_collection = MagicMock()
@@ -143,15 +145,15 @@ def test_update_buyer_success_not_found_and_invalid() -> None:
     with _build_test_client(mock_db) as client:
         ok_resp = client.put(
             f"/api/buyers/{oid}",
-            json={"status": "negotiating", "budget": 9000000},
+            json={"status": "Negotiation", "budget": 9000000},
         )
         missing_resp = client.put(
             f"/api/buyers/{ObjectId()}",
-            json={"status": "closed"},
+            json={"status": "Closed"},
         )
         invalid_id_resp = client.put(
             "/api/buyers/bad-id",
-            json={"status": "closed"},
+            json={"status": "Closed"},
         )
         invalid_body_resp = client.put(
             f"/api/buyers/{oid}",
@@ -159,12 +161,48 @@ def test_update_buyer_success_not_found_and_invalid() -> None:
         )
 
     assert ok_resp.status_code == 200
-    assert ok_resp.json()["status"] == "negotiating"
+    assert ok_resp.json()["status"] == "Negotiation"
     assert ok_resp.json()["budget"] == 9000000.0
 
     assert missing_resp.status_code == 404
     assert invalid_id_resp.status_code == 400
     assert invalid_body_resp.status_code == 422
+
+
+def test_update_buyer_stage_success_and_errors() -> None:
+    """PATCH /api/buyers/{buyer_id}/stage updates stage, validates enum/ID, and handles 404."""
+    oid = ObjectId()
+    updated_doc = _sample_buyer_doc(oid)
+    updated_doc["status"] = "Visit Scheduled"
+
+    mock_collection = MagicMock()
+    mock_collection.find_one_and_update = AsyncMock(side_effect=[updated_doc, None])
+    mock_db = MagicMock()
+    mock_db.__getitem__.return_value = mock_collection
+
+    with _build_test_client(mock_db) as client:
+        ok_resp = client.patch(
+            f"/api/buyers/{oid}/stage",
+            json={"status": "Visit Scheduled"},
+        )
+        missing_resp = client.patch(
+            f"/api/buyers/{ObjectId()}/stage",
+            json={"status": "Closed"},
+        )
+        invalid_id_resp = client.patch(
+            "/api/buyers/bad-id/stage",
+            json={"status": "Closed"},
+        )
+        invalid_stage_resp = client.patch(
+            f"/api/buyers/{oid}/stage",
+            json={"status": "Not A Valid Stage"},
+        )
+
+    assert ok_resp.status_code == 200
+    assert ok_resp.json()["status"] == "Visit Scheduled"
+    assert missing_resp.status_code == 404
+    assert invalid_id_resp.status_code == 400
+    assert invalid_stage_resp.status_code == 422
 
 
 def test_delete_buyer_success_not_found_and_invalid() -> None:

@@ -1,9 +1,9 @@
 import { STAGE_BADGE_STYLES } from "../services/buyerService";
 
 export default function StageBadge({ status }) {
-  const key = (status || "active").toLowerCase();
-  const styles = STAGE_BADGE_STYLES[key] || STAGE_BADGE_STYLES.inactive;
-  const label = key.charAt(0).toUpperCase() + key.slice(1);
+  const label = status || "New Lead";
+  const styles =
+    STAGE_BADGE_STYLES[label] || "bg-slate-100 text-slate-600 ring-slate-500/20";
 
   return (
     <span
@@ -13,4 +13,3 @@ export default function StageBadge({ status }) {
     </span>
   );
 }
-

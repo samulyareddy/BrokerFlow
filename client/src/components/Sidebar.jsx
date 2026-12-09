@@ -1,5 +1,6 @@
 import {
   Building2,
+  Kanban,
   LayoutDashboard,
   UserPlus,
   Users,
@@ -9,6 +10,7 @@ import { NavLink } from "react-router-dom";
 
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/pipeline", label: "Pipeline", icon: Kanban, end: true },
   { to: "/buyers", label: "Buyers", icon: Users, end: true },
   { to: "/buyers/new", label: "Add Buyer", icon: UserPlus, end: true },
 ];

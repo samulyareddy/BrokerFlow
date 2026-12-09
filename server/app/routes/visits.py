@@ -1,0 +1,88 @@
+"""Property Visit Scheduling API route handlers."""
+
+from fastapi import APIRouter, Depends, Query, status
+from pymongo.asynchronous.database import AsyncDatabase
+
+from app.core.database import get_db
+from app.schemas.property_visit import (
+    PropertyVisitCreate,
+    PropertyVisitResponse,
+    PropertyVisitUpdate,
+    VisitStatus,
+)
+from app.services import visit_service
+
+router = APIRouter(prefix="/api", tags=["Property Visits"])
+
+
+@router.post(
+    "/visits",
+    response_model=PropertyVisitResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Schedule a property visit",
+)
+async def create_visit_endpoint(
+    payload: PropertyVisitCreate,
+    db: AsyncDatabase = Depends(get_db),
+) -> PropertyVisitResponse:
+    """Create a new property visit linked to an existing buyer."""
+    return await visit_service.create_visit(db, payload)
+
+
+@router.get(
+    "/visits",
+    response_model=list[PropertyVisitResponse],
+    summary="List all property visits",
+)
+async def list_visits_endpoint(
+    buyer_id: str | None = Query(default=None, description="Filter by buyer ID"),
+    visit_status: VisitStatus | None = Query(
+        default=None, alias="status", description="Filter by visit status"
+    ),
+    db: AsyncDatabase = Depends(get_db),
+) -> list[PropertyVisitResponse]:
+    """List property visits with optional buyer_id and status filters."""
+    return await visit_service.list_visits(
+        db, buyer_id=buyer_id, visit_status=visit_status
+    )
+
+
+@router.get(
+    "/visits/{visit_id}",
+    response_model=PropertyVisitResponse,
+    summary="Get a property visit by ID",
+)
+async def get_visit_endpoint(
+    visit_id: str,
+    db: AsyncDatabase = Depends(get_db),
+) -> PropertyVisitResponse:
+    """Retrieve a single property visit by MongoDB ObjectId."""
+    return await visit_service.get_visit_by_id(db, visit_id)
+
+
+@router.get(
+    "/buyers/{buyer_id}/visits",
+    response_model=list[PropertyVisitResponse],
+    summary="List property visits for a specific buyer",
+)
+async def list_buyer_visits_endpoint(
+    buyer_id: str,
+    db: AsyncDatabase = Depends(get_db),
+) -> list[PropertyVisitResponse]:
+    """Retrieve all property visits scheduled for an existing buyer."""
+    return await visit_service.list_visits_for_buyer(db, buyer_id)
+
+
+@router.patch(
+    "/visits/{visit_id}",
+    response_model=PropertyVisitResponse,
+    summary="Update a property visit",
+)
+async def update_visit_endpoint(
+    visit_id: str,
+    payload: PropertyVisitUpdate,
+    db: AsyncDatabase = Depends(get_db),
+) -> PropertyVisitResponse:
+    """Update a property visit's status, date/time, address, or feedback."""
+    return await visit_service.update_visit(db, visit_id, payload)
+

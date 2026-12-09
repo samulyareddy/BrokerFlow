@@ -50,9 +50,9 @@ export default function DashboardPage() {
   const stats = useMemo(() => {
     const total = buyers.length;
     const activeCount = buyers.filter(
-      (b) => b.status === "active" || b.status === "negotiating"
+      (b) => b.status !== "Closed" && b.status !== "Lost"
     ).length;
-    const closedCount = buyers.filter((b) => b.status === "closed").length;
+    const closedCount = buyers.filter((b) => b.status === "Closed").length;
     const totalBudget = buyers.reduce(
       (sum, b) => sum + Number(b.budget || 0),
       0

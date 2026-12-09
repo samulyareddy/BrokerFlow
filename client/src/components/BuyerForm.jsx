@@ -57,7 +57,8 @@ export default function BuyerForm({
       ? initialData.preferred_locations.join(", ")
       : "",
     property_type: initialData?.property_type || "",
-    status: initialData?.status || "active",
+    status: initialData?.status || "New Lead",
+    next_action: initialData?.next_action || "",
     notes: initialData?.notes || "",
   });
 
@@ -92,6 +93,7 @@ export default function BuyerForm({
       preferred_locations: locations,
       property_type: values.property_type.trim() || null,
       status: values.status,
+      next_action: values.next_action.trim() || null,
       notes: values.notes.trim() || null,
     };
 
@@ -250,6 +252,24 @@ export default function BuyerForm({
               </option>
             ))}
           </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="buyer-next-action"
+            className="block text-sm font-medium text-slate-700"
+          >
+            Next Action
+          </label>
+          <input
+            id="buyer-next-action"
+            name="next_action"
+            type="text"
+            value={values.next_action}
+            onChange={handleChange}
+            placeholder="e.g. Schedule site visit on Saturday"
+            className={inputClass(false)}
+          />
         </div>
       </div>
 

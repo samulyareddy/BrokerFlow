@@ -1,6 +1,12 @@
 """Pydantic v2 request and response schemas package."""
 
-from app.schemas.buyer import BuyerCreate, BuyerResponse, BuyerStatus, BuyerUpdate
+from app.schemas.buyer import (
+    BuyerCreate,
+    BuyerResponse,
+    BuyerStageUpdate,
+    BuyerStatus,
+    BuyerUpdate,
+)
 from app.schemas.common import MongoResponseMixin, PhoneStr, PyObjectId, UTCDatetime
 from app.schemas.follow_up import (
     FollowUpChannel,
@@ -21,6 +27,7 @@ from app.schemas.visit_feedback import VisitFeedback
 __all__ = [
     "BuyerCreate",
     "BuyerResponse",
+    "BuyerStageUpdate",
     "BuyerStatus",
     "BuyerUpdate",
     "FollowUpChannel",

@@ -95,6 +95,25 @@ async def update_buyer(
     return BuyerResponse.model_validate(updated_doc)
 
 
+async def update_buyer_stage(
+    db: AsyncDatabase, buyer_id: str, stage: BuyerStatus
+) -> BuyerResponse:
+    """Safely update a Buyer's pipeline stage and return the updated BuyerResponse."""
+    oid = _parse_buyer_object_id(buyer_id)
+    update_fields = prepare_update_document({"status": stage.value})
+    updated_doc = await db[BUYERS_COLLECTION].find_one_and_update(
+        {"_id": oid},
+        {"$set": update_fields},
+        return_document=ReturnDocument.AFTER,
+    )
+    if updated_doc is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Buyer not found.",
+        )
+    return BuyerResponse.model_validate(updated_doc)
+
+
 async def delete_buyer(db: AsyncDatabase, buyer_id: str) -> dict[str, str]:
     """Delete a Buyer document by ObjectId string, or raise HTTP 404."""
     oid = _parse_buyer_object_id(buyer_id)

@@ -4,7 +4,13 @@ from fastapi import APIRouter, Depends, Query, status
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.core.database import get_db
-from app.schemas.buyer import BuyerCreate, BuyerResponse, BuyerStatus, BuyerUpdate
+from app.schemas.buyer import (
+    BuyerCreate,
+    BuyerResponse,
+    BuyerStageUpdate,
+    BuyerStatus,
+    BuyerUpdate,
+)
 from app.services import buyer_service
 
 router = APIRouter(prefix="/api/buyers", tags=["Buyers"])
@@ -79,6 +85,20 @@ async def update_buyer_endpoint(
 ) -> BuyerResponse:
     """Update an existing buyer by MongoDB ObjectId."""
     return await buyer_service.update_buyer(db, buyer_id, payload)
+
+
+@router.patch(
+    "/{buyer_id}/stage",
+    response_model=BuyerResponse,
+    summary="Update a buyer's pipeline stage",
+)
+async def update_buyer_stage_endpoint(
+    buyer_id: str,
+    payload: BuyerStageUpdate,
+    db: AsyncDatabase = Depends(get_db),
+) -> BuyerResponse:
+    """Move a buyer to a new sales pipeline stage."""
+    return await buyer_service.update_buyer_stage(db, buyer_id, payload.status)
 
 
 @router.delete(
