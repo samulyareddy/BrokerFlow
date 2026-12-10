@@ -1,6 +1,9 @@
 import axios from "axios";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const TOKEN_KEY = "brokerflow_access_token";
+
+export const AUTH_UNAUTHORIZED_EVENT = "brokerflow:unauthorized";
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -9,6 +12,44 @@ export const apiClient = axios.create({
     "Content-Type": "application/json",
   },
 });
+
+export function getAccessToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setAccessToken(token) {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
+
+apiClient.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const url = error.config?.url || "";
+    const isCredentialAttempt =
+      url.includes("/api/auth/login") || url.includes("/api/auth/signup");
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      !isCredentialAttempt
+    ) {
+      setAccessToken(null);
+      window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+    }
+    return Promise.reject(error);
+  }
+);
 
 export function getApiErrorMessage(error, fallback = "Something went wrong.") {
   if (axios.isAxiosError(error)) {
@@ -31,6 +72,21 @@ export function getApiErrorMessage(error, fallback = "Something went wrong.") {
     }
   }
   return error?.message || fallback;
+}
+
+export async function signupAccount(payload) {
+  const { data } = await apiClient.post("/api/auth/signup", payload);
+  return data;
+}
+
+export async function loginAccount(payload) {
+  const { data } = await apiClient.post("/api/auth/login", payload);
+  return data;
+}
+
+export async function fetchCurrentUser() {
+  const { data } = await apiClient.get("/api/auth/me");
+  return data;
 }
 
 export async function fetchHealth() {

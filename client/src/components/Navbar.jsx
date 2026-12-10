@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Activity, Menu, UserPlus } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Activity, LogOut, Menu, UserPlus } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { fetchHealth } from "../services/api";
 
 function getPageTitle(pathname) {
@@ -18,6 +19,8 @@ function getPageTitle(pathname) {
 
 export default function Navbar({ onMenuClick }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [health, setHealth] = useState(null);
 
   useEffect(() => {
@@ -81,6 +84,23 @@ export default function Navbar({ onMenuClick }) {
             <UserPlus className="h-4 w-4" />
             <span className="hidden sm:inline">Add Buyer</span>
           </Link>
+
+          <div className="flex items-center gap-2">
+            <span className="hidden max-w-40 truncate text-sm font-medium text-slate-700 md:inline">
+              {user?.full_name}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate("/login");
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Log out</span>
+            </button>
+          </div>
         </div>
       </div>
     </header>

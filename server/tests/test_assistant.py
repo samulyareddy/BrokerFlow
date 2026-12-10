@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
+from tests.auth_helpers import bypass_auth
 from app.main import create_app
 from app.schemas.assistant import AssistantAction, AssistantRequest
 from app.services.assistant_service import answer
@@ -97,6 +98,7 @@ def test_chat_endpoint_returns_no_configured_api_secret():
     with patch("app.core.database.get_settings", return_value=settings):
         app = create_app()
     app.dependency_overrides[get_db] = lambda: db
+    bypass_auth(app)
     with patch("app.routes.assistant.get_settings", return_value=settings), patch("app.services.assistant_service.httpx.AsyncClient") as provider:
         provider.return_value.__aenter__ = AsyncMock(side_effect=httpx.ConnectError("provider secret"))
         provider.return_value.__aexit__ = AsyncMock(return_value=None)

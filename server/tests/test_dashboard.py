@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.main import create_app
+from tests.auth_helpers import bypass_auth
 
 
 def _cursor(rows):
@@ -55,6 +56,7 @@ def test_dashboard_analytics_uses_current_database_records() -> None:
     with patch("app.core.database.get_settings", return_value=settings):
         app = create_app()
     app.dependency_overrides[get_db] = lambda: db
+    bypass_auth(app)
 
     with TestClient(app) as client:
         response = client.get("/api/dashboard/analytics")

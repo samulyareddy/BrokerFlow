@@ -14,7 +14,13 @@ from app.schemas.assistant import (
 from app.services import assistant_conversation_service
 from app.services.assistant_service import answer
 
-router = APIRouter(prefix="/api/assistant", tags=["Broker Assistant"])
+from app.core.security import get_current_user
+
+router = APIRouter(
+    prefix="/api/assistant",
+    tags=["Broker Assistant"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("/chat", response_model=AssistantResponse, summary="Get grounded Broker Assistant help")

@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(
         default=["http://localhost:5173", "http://127.0.0.1:5173"]
     )
+    jwt_secret: str = Field(default="brokerflow-dev-jwt-secret-change-me")
+    jwt_algorithm: str = Field(default="HS256")
+    access_token_expire_minutes: int = Field(default=60 * 24 * 7)
 
     model_config = SettingsConfigDict(
         env_file=".env",

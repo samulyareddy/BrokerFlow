@@ -12,7 +12,13 @@ from app.schemas.follow_up import (
 )
 from app.services import follow_up_service
 
-router = APIRouter(prefix="/api", tags=["Follow-ups"])
+from app.core.security import get_current_user
+
+router = APIRouter(
+    prefix="/api",
+    tags=["Follow-ups"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post(

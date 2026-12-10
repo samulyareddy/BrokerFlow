@@ -14,7 +14,13 @@ from app.schemas.buyer import (
 from app.schemas.timeline import TimelineEvent
 from app.services import buyer_service, timeline_service
 
-router = APIRouter(prefix="/api/buyers", tags=["Buyers"])
+from app.core.security import get_current_user
+
+router = APIRouter(
+    prefix="/api/buyers",
+    tags=["Buyers"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post(

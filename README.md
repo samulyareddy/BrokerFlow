@@ -1,8 +1,14 @@
 # BrokerFlow
 
-BrokerFlow is a real-estate buyer relationship management app. It combines a React web interface with a FastAPI service and MongoDB persistence for buyer profiles, pipeline stages, property visits, visit feedback, follow-up reminders, and buyer activity timelines. The dashboard aggregates current records, and an optional Broker Assistant summarizes recorded CRM data.
+BrokerFlow is a real estate management platform designed to streamline buyer management, monitor sales progress, organize property visits, and manage follow-up activities.
 
-The repository contains a separate frontend and backend. No deployment configuration is included; this guide covers local development and demonstration.
+## Problem statement
+
+Real estate brokers often struggle to manage buyer details, property preferences, visit schedules, and follow-ups because this information is scattered across different places. As a result, they may miss important reminders, lose track of buyer requirements, or forget the next steps in a deal.
+
+## Solution
+
+BrokerFlow provides a single platform where brokers can manage buyer information, track sales progress, schedule property visits, record feedback, and set follow-up reminders. It also offers a dashboard to monitor daily activities and an optional AI-powered assistant to summarize buyer requirements and suggest the next steps, helping brokers manage their work more efficiently.
 
 ## Features
 
@@ -13,7 +19,6 @@ The repository contains a separate frontend and backend. No deployment configura
 - Buyer activity timelines assembled from persisted buyer, stage, visit, feedback, and follow-up records.
 - Dashboard metrics, pipeline distribution, upcoming follow-ups, and recent visit activity from MongoDB.
 - Optional Broker Assistant for requirement summaries, visit-feedback summaries, follow-up drafts, and next-action suggestions. The provider key is read only by the backend. Without it, the API returns a clearly labelled rule-based demo response.
-- API and MongoDB health status in the application header.
 
 ## Architecture and technology
 
@@ -95,7 +100,7 @@ Backend settings are loaded from environment variables and `server/.env` when st
 | `MONGODB_SERVER_SELECTION_TIMEOUT_MS` | Mongo selection timeout | `3000` |
 | `CORS_ORIGINS` | JSON array of allowed browser origins | `["http://localhost:5173", "http://127.0.0.1:5173"]` |
 | `AI_API_KEY` | Optional server-only provider key; empty selects the labelled fallback | Empty placeholder |
-| `AI_MODEL` | Model sent to the provider | `gpt-4o-mini` |
+| `AI_MODEL` | Model sent to the provider | `gopenai/gpt-oss-20b` |
 | `AI_API_BASE_URL` | Provider API base URL | `https://api.openai.com/v1` |
 
 Frontend setting:
@@ -188,12 +193,6 @@ The build output is written to `client/dist/` and is ignored by Git. No frontend
 8. Open **Dashboard** to review counts, pipeline distribution, upcoming reminders, and recent visit activity. The dashboard refreshes periodically, on tab focus, or with its Refresh button.
 9. Open **Broker Assistant**, select the buyer, optional visit, and one of its four tasks. With no `AI_API_KEY`, the response is explicitly labelled as a rule-based demo. With a provider key configured in the backend environment, requests are sent from FastAPI; the browser never calls the provider directly.
 
-## Known limitations
 
-- No authentication, authorization, user/agent ownership, or role management is implemented. Do not expose this development application publicly with real buyer data.
-- There is no deployment configuration or claim of a deployed service in this repository.
-- No database migration/seed command or index-management script is included.
-- Dashboard updates are polling/focus-based, not push notifications or WebSockets.
-- The frontend has no automated component or browser end-to-end test script; backend tests use isolated test doubles for MongoDB and do not verify a live database.
-- The Broker Assistant is optional. Its fallback is rule-based and is not an AI-generated response. Provider availability, model access, and credentials are external requirements for AI mode.
-- Deleting a buyer does not currently cascade-delete related visit or follow-up documents; review records before deleting buyers.
+
+

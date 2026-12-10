@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.main import create_app
+from tests.auth_helpers import bypass_auth
 from app.models.collections import (
     PROPERTY_VISITS_COLLECTION,
     VISIT_FEEDBACK_COLLECTION,
@@ -22,6 +23,7 @@ def _build_test_client(mock_db: MagicMock) -> TestClient:
     with patch("app.core.database.get_settings", return_value=settings):
         app = create_app()
     app.dependency_overrides[get_db] = lambda: mock_db
+    bypass_auth(app)
     return TestClient(app)
 
 

@@ -13,7 +13,13 @@ from app.schemas.property_visit import (
 from app.schemas.visit_feedback import VisitFeedback, VisitFeedbackResponse
 from app.services import feedback_service, visit_service
 
-router = APIRouter(prefix="/api", tags=["Property Visits"])
+from app.core.security import get_current_user
+
+router = APIRouter(
+    prefix="/api",
+    tags=["Property Visits"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post(

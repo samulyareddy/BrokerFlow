@@ -5,6 +5,7 @@ from typing import Any
 
 from bson import ObjectId
 
+USERS_COLLECTION = "users"
 BUYERS_COLLECTION = "buyers"
 PROPERTY_VISITS_COLLECTION = "property_visits"
 VISIT_FEEDBACK_COLLECTION = "visit_feedback"

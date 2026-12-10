@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.database import close_mongo_connection, connect_to_mongo
+from app.routes.auth import router as auth_router
 from app.routes.buyers import router as buyers_router
 from app.routes.assistant import router as assistant_router
 from app.routes.dashboard import router as dashboard_router
@@ -45,6 +46,7 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(health_router)
+    application.include_router(auth_router)
     application.include_router(buyers_router)
     application.include_router(assistant_router)
     application.include_router(dashboard_router)

@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -22,6 +23,8 @@ const NAV_ITEMS = [
 ];
 
 export default function Sidebar({ isOpen, onClose }) {
+  const { user } = useAuth();
+
   return (
     <>
       {isOpen && (
@@ -90,11 +93,11 @@ export default function Sidebar({ isOpen, onClose }) {
 
         <div className="border-t border-slate-800 p-4">
           <div className="rounded-xl bg-slate-800/70 p-3.5">
-            <p className="text-xs font-medium text-slate-200">
-              Buyer Pipeline Active
+            <p className="truncate text-xs font-medium text-slate-200">
+              {user?.full_name || "Signed in"}
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-              Manage buyer leads, budgets, and stage progression in real time.
+            <p className="mt-1 truncate text-[11px] leading-relaxed text-slate-300">
+              {user?.email}
             </p>
           </div>
         </div>

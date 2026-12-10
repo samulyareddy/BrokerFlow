@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings
 from app.core.database import get_db
 from app.main import create_app
+from tests.auth_helpers import bypass_auth
 from app.models.collections import ASSISTANT_CONVERSATIONS_COLLECTION, BUYERS_COLLECTION
 
 
@@ -61,6 +62,7 @@ def test_create_and_list_saved_assistant_conversation():
       with patch("app.main.get_settings", return_value=settings):
         app = create_app()
       app.dependency_overrides[get_db] = lambda: db
+      bypass_auth(app)
 
       with TestClient(app) as client:
         created = client.post("/api/assistant/conversations", json={
@@ -91,6 +93,7 @@ def test_saved_assistant_conversation_rejects_invalid_message_role():
       with patch("app.main.get_settings", return_value=settings):
         app = create_app()
       app.dependency_overrides[get_db] = lambda: MagicMock()
+      bypass_auth(app)
       with TestClient(app) as client:
         response = client.post("/api/assistant/conversations", json={
             "buyer_id": str(ObjectId()),
